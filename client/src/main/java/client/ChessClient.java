@@ -153,7 +153,7 @@ public class ChessClient {
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
             facade.joinGame(authToken, gameID, playerColor);
-            gameREPL = new GameREPL(out, facade, null);
+            gameREPL = new GameREPL(out, facade, null, playerColor);
             currState = State.IN_GAME;
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
@@ -168,7 +168,7 @@ public class ChessClient {
             assertLoggedIn();
             assertParamsPresent(1, params.length);
             int gameID = Integer.parseInt(params[0]);
-            gameREPL = new GameREPL(out, facade, null);
+            gameREPL = new GameREPL(out, facade, null, "WHITE");
             currState = State.IN_GAME;
             return "Observing game %d".formatted(gameID);
         } catch (InvalidParametersException e) {

@@ -14,11 +14,13 @@ public class GameREPL extends Repl {
     private final Integer gameID;
     private final ServerFacade facade;
     private final BoardRenderer renderer = new BoardRenderer();
+    ChessGame.TeamColor userTeam;
 
-    public GameREPL(ChessClientOutput out, ServerFacade facade, Integer gameID){
+    public GameREPL(ChessClientOutput out, ServerFacade facade, Integer gameID, String team){
         super(out);
         this.gameID = gameID;
         this.facade = facade;
+        userTeam = ChessGame.TeamColor.valueOf(team);
     }
 
     public String doREPL() {
@@ -37,7 +39,7 @@ public class GameREPL extends Repl {
                 case "board" -> {
                     ChessBoard board = new ChessBoard();
                     board.resetBoard();
-                    yield renderer.renderBoard(board, ChessGame.TeamColor.WHITE);
+                    yield renderer.renderBoard(board, userTeam);
                 }
                 case "help" -> "help commands";
                 case "leave" -> "leave";

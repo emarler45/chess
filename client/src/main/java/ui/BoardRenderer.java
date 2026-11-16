@@ -13,33 +13,37 @@ public class BoardRenderer {
             EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n";
     private static final String BLACK_LETTER_BORDER = EscapeSequences.SET_BG_COLOR_LIGHT_GREY +
             EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + " # " +
-            EscapeSequences.SET_TEXT_COLOR_BLACK + " h   g   f   e   d   c   b   a  " +
+            EscapeSequences.SET_TEXT_COLOR_BLACK + " h   g   f  e   d  c   b   a " +
+            EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + " # " +
             EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n";
 
     public BoardRenderer(){}
 
     public String renderBoard(ChessBoard board, ChessGame.TeamColor team){
-        int start;
-        int end;
+        int startCol;
+        int startRow;
         int step;
+        boolean isDown;
         String letterBorder;
         String currSquareFormat = EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY;
         StringBuilder builder = new StringBuilder();
         if (team == ChessGame.TeamColor.WHITE){
-            start = 1;
-            end = 8;
-            step = 1;
+            startCol = 8;
+            startRow = 1;
+            step = -1;
+            isDown = true;
             letterBorder = WHITE_LETTER_BORDER;
         } else {
-            start = 8;
-            end = 1;
-            step = -1;
+            startCol = 1;
+            startRow = 8;
+            step = 1;
+            isDown = false;
             letterBorder = BLACK_LETTER_BORDER;
         }
         builder.append(letterBorder);
-        for (int i = start; i <= end; i = i + step){
+        for (int i = startCol; meetsEndCondition(i, isDown); i = i + step){
             builder.append(getBorderNumber(i));
-            for (int j = start; j <= end; j = j + step){
+            for (int j = startRow; meetsEndCondition(j, !isDown); j = j + step*-1){
                 ChessPosition currPos = new ChessPosition(i, j);
                 builder.append(currSquareFormat);
                 builder.append(mapPiece(board.getPiece(currPos)));
@@ -51,6 +55,14 @@ public class BoardRenderer {
         }
         builder.append(letterBorder);
         return builder.toString();
+    }
+
+    private boolean meetsEndCondition(int pos, boolean goingDown){
+        if (goingDown){
+            return pos >= 1;
+        } else {
+            return pos <= 8;
+        }
     }
 
     private String getBorderNumber(int num){
