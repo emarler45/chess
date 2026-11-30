@@ -1,4 +1,4 @@
-package client;
+package client.exceptions;
 
 import com.google.gson.Gson;
 

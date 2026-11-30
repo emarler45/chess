@@ -1,5 +1,6 @@
 package client;
 
+import client.exceptions.ResponseException;
 import org.junit.jupiter.api.*;
 import server.Server;
 import model.ListGamesResult;

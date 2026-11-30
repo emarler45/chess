@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import client.exceptions.ResponseException;
 import ui.BoardRenderer;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;

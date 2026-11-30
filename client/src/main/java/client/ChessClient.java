@@ -1,5 +1,7 @@
 package client;
 
+import client.exceptions.InvalidParametersException;
+import client.exceptions.ResponseException;
 import model.*;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;

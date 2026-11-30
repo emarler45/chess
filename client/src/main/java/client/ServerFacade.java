@@ -7,6 +7,7 @@ import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 
+import client.exceptions.ResponseException;
 import model.*;
 import com.google.gson.Gson;
 
