@@ -5,12 +5,13 @@ import client.exceptions.ResponseException;
 import model.*;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;
+import websocket.messages.ServerMessage;
 
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Scanner;
 
-public class ChessClient {
+public class ChessClient implements NotifHandler {
 
     private String currentUserName;
     private State currState = State.LOGGED_OUT;
@@ -21,7 +22,6 @@ public class ChessClient {
     public Scanner scanner = new Scanner(System.in);
 
 
-
     public ChessClient(String url, String outKind){
         facade = new ServerFacade(url);
         out = new ChessClientOutput(outKind);
@@ -30,6 +30,11 @@ public class ChessClient {
     public ChessClient(String url){
         facade = new ServerFacade(url);
         out = new ChessClientOutput();
+    }
+
+    public void notify(ServerMessage notification){
+        String messageColor = (notification.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) ? EscapeSequences.SET_TEXT_COLOR_RED : "";
+        out.print(messageColor + notification.getMessage() + EscapeSequences.RESET_TEXT_COLOR);
     }
 
     public void run() {
