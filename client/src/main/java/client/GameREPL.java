@@ -16,8 +16,8 @@ public class GameREPL extends Repl {
 //    private final ServerFacade facade;
     private final String username;
     private final String authToken;
-    ChessGame.TeamColor userTeam;
-    private final WebSocketFacade;
+    private ChessGame.TeamColor userTeam;
+    private final WebSocketFacade wsFacade;
     private final BoardRenderer renderer = new BoardRenderer();
 
     public GameREPL(ChessClientOutput out, String team, String username, String token){
