@@ -9,6 +9,7 @@ import websocket.commands.UserGameCommand;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
+    ConnectionHandler connHandler = new ConnectionHandler();
 
     @Override
     public void handleClose(@NotNull WsCloseContext wsCloseContext) throws Exception {

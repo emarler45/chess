@@ -12,15 +12,18 @@ import java.util.Arrays;
 public class GameREPL extends Repl {
 
 
-    private final Integer gameID;
-    private final ServerFacade facade;
-    private final BoardRenderer renderer = new BoardRenderer();
+//    private final Integer gameID;
+//    private final ServerFacade facade;
+    private final String username;
+    private final String authToken;
     ChessGame.TeamColor userTeam;
+    private final WebSocketFacade;
+    private final BoardRenderer renderer = new BoardRenderer();
 
-    public GameREPL(ChessClientOutput out, ServerFacade facade, Integer gameID, String team){
+    public GameREPL(ChessClientOutput out, String team, String username, String token){
         super(out);
-        this.gameID = gameID;
-        this.facade = facade;
+        this.username = username;
+        authToken = token;
         userTeam = ChessGame.TeamColor.valueOf(team);
     }
 
