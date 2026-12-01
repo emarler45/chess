@@ -1,8 +1,11 @@
 package client;
 
+import chess.ChessMove;
 import client.exceptions.ResponseException;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -13,6 +16,7 @@ public class WebSocketFacade extends Endpoint {
 
     private final NotifHandler notifHandler;
     private final Session session;
+    private final Gson srlzr = new Gson();
 
     public WebSocketFacade(String url, NotifHandler handler){
         try {
@@ -31,7 +35,35 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void
+    public void connectToGame(String token, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID);
+    }
+
+    public void resignGame(String token, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID);
+    }
+
+    public void leaveGame(String token, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, gameID);
+    }
+
+    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, int gameID){
+        try {
+            UserGameCommand userCmd = new UserGameCommand(type, token, gameID);
+            session.getBasicRemote().sendText(srlzr.toJson(userCmd));
+        } catch (IOException e) {
+            throw new ResponseException(e.getMessage());
+        }
+    }
+
+    public void makeMove(ChessMove move, String token, int gameID) {
+        try {
+            MakeMoveCommand userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, move);
+            session.getBasicRemote().sendText(srlzr.toJson(userCmd));
+        } catch (IOException e) {
+            throw new ResponseException(e.getMessage());
+        }
+    }
 
 
     @Override
