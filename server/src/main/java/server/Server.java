@@ -8,6 +8,7 @@ import model.LoginResult;
 import model.RegisterResult;
 import io.javalin.*;
 import io.javalin.http.Context;
+import server.websocket.WebSocketHandler;
 import service.*;
 import com.google.gson.Gson;
 
@@ -17,8 +18,11 @@ public class Server {
 
     private final Javalin javalin;
     private Handler handler;
+    private WebSocketHandler wsHandler;
 
     public Server() {
+        wsHandler = new WebSocketHandler();
+
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .post("/user", this::registerUser)
                 .delete("/db", this::clearDB)
@@ -26,7 +30,12 @@ public class Server {
                 .delete("/session", this::logoutUser)
                 .post("/game", this::createGame)
                 .get("/game", this::listGames)
-                .put("/game", this::joinGame);
+                .put("/game", this::joinGame)
+                .ws("/ws", ws -> {
+                    ws.onConnect(wsHandler);
+                    ws.onMessage(wsHandler);
+                    ws.onClose(wsHandler);
+                });
 
         // Register your endpoints and exception handlers here.
 

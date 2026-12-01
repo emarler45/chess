@@ -1,5 +1,7 @@
 package websocket.messages;
 
+import com.google.gson.Gson;
+
 import java.util.Objects;
 
 /**
@@ -9,6 +11,8 @@ import java.util.Objects;
  * methods.
  */
 public class ServerMessage {
+
+    private final Gson srlzr = new Gson();
     ServerMessageType serverMessageType;
     String message;
 
@@ -40,6 +44,10 @@ public class ServerMessage {
             return false;
         }
         return getServerMessageType() == that.getServerMessageType();
+    }
+
+    public String toJson(){
+        return srlzr.toJson(this);
     }
 
     @Override
