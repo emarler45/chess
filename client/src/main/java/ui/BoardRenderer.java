@@ -2,6 +2,7 @@ package ui;
 
 import chess.*;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 public class BoardRenderer {
@@ -19,7 +20,7 @@ public class BoardRenderer {
 
     public BoardRenderer(){}
 
-    public String renderBoard(ChessBoard board, ChessGame.TeamColor team){
+    public String renderBoard(ChessBoard board, ChessGame.TeamColor team, ArrayList<ChessMove> highlightedSquares){
         int startCol;
         int startRow;
         int step;
