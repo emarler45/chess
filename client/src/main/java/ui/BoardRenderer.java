@@ -20,7 +20,7 @@ public class BoardRenderer {
 
     public BoardRenderer(){}
 
-    public String renderBoard(ChessBoard board, ChessGame.TeamColor team, ArrayList<ChessMove> highlightedSquares){
+    public String renderBoard(ChessBoard board, ChessGame.TeamColor team, ArrayList<ChessPosition> highlightedSquares){
         int startCol;
         int startRow;
         int step;

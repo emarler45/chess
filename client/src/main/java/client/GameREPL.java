@@ -1,16 +1,12 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPosition;
+import chess.*;
 import client.exceptions.ResponseException;
 import ui.BoardRenderer;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class GameREPL extends Repl {
 
@@ -77,8 +73,13 @@ public class GameREPL extends Repl {
         if (position.length < 1){
             throw new ResponseException("You must supply a position!");
         }
-        ChessPosition toMove = convertInputToPosition(position[0]);
-        return "";
+        ChessPosition toMovePos = convertInputToPosition(position[0]);
+        Collection<ChessMove> targetSquares = game.validMoves(toMovePos);
+        ArrayList<ChessPosition> squaresToHighlight = new ArrayList<>();
+        for (ChessMove move : targetSquares){
+            squaresToHighlight.add(move.getEndPosition());
+        }
+        return renderer.renderBoard(game.getBoard(), userTeam, squaresToHighlight);
     }
 
     private String redrawBoard() {
