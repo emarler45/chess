@@ -16,8 +16,8 @@ public class GameREPL extends Repl {
     private final String username;
     private final String authToken;
     private ChessGame.TeamColor userTeam;
-    private ChessGame game;
-    private final WebSocketFacade wsFacade = new WebSocketFacade(null , null);
+    private ChessGame game = new ChessGame();
+//    private final WebSocketFacade wsFacade = new WebSocketFacade(null , null);
     private final BoardRenderer renderer = new BoardRenderer();
 
     public GameREPL(ChessClientOutput out, String team, String username, String token){
@@ -46,10 +46,10 @@ public class GameREPL extends Repl {
                 case "move" -> makeMove(params);
                 case "resign" -> resignGame();
                 case "moves" -> showMoves(params);
-                default -> "Command not recognized";
+                default -> "Command not recognized. Use 'help' to see commands.";
             };
         } catch (Exception e) {
-            throw new ResponseException("Error updating game");
+            throw new ResponseException(e.getMessage());
         }
     }
 
@@ -59,12 +59,14 @@ public class GameREPL extends Repl {
 
     private ChessPosition convertInputToPosition(String input){
         input = input.toLowerCase();
-        HashSet<String> cols = new HashSet<>(Set.of("a","b","c","d","e","f","g","h"));
+        HashMap<String, Integer> cols = new HashMap<>(Map.of(
+                "a", 1, "b", 2, "c", 3,"d", 4,
+                "e", 5, "f", 6, "g", 7, "h", 8));
         String colString = String.valueOf(input.charAt(0));
-        if (!cols.contains(colString)){
+        if (!cols.containsKey(colString)){
             throw new ResponseException("The position %s is invalid!".formatted(input));
         }
-        int col = Integer.parseInt(colString);
+        int col = cols.get(colString);
         int row = input.charAt(1) - '0';
         return new ChessPosition(row, col);
     }
