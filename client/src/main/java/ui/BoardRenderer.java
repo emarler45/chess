@@ -47,7 +47,11 @@ public class BoardRenderer {
             for (int j = startRow; meetsEndCondition(j, !isDown); j = j + step*-1){
                 ChessPosition currPos = new ChessPosition(i, j);
                 if (highlightedSquares != null && highlightedSquares.contains(currPos)){
-                    builder.append(getHighlightedSquare(currSquareFormat));
+                    if (Objects.equals(currPos, highlightedSquares.getLast())){
+                        builder.append(EscapeSequences.SET_BG_COLOR_YELLOW + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY);
+                    } else {
+                        builder.append(getHighlightedSquare(currSquareFormat));
+                    }
                 } else {
                     builder.append(currSquareFormat);
                 }

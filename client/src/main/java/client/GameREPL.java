@@ -81,6 +81,7 @@ public class GameREPL extends Repl {
         for (ChessMove move : targetSquares){
             squaresToHighlight.add(move.getEndPosition());
         }
+        squaresToHighlight.add(toMovePos);
         return renderer.renderBoard(game.getBoard(), userTeam, squaresToHighlight);
     }
 
@@ -108,11 +109,6 @@ public class GameREPL extends Repl {
                 
                 positions should be formatted as <letter><number>, e.g. a1 or h8
                 """;
-    }
-
-
-    private ChessBoard getBoard(int gameID){
-        return null;
     }
 
     public String getPrompt() {
