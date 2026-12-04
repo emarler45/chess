@@ -46,7 +46,11 @@ public class BoardRenderer {
             builder.append(getBorderNumber(i));
             for (int j = startRow; meetsEndCondition(j, !isDown); j = j + step*-1){
                 ChessPosition currPos = new ChessPosition(i, j);
-                builder.append(currSquareFormat);
+                if (highlightedSquares != null && highlightedSquares.contains(currPos)){
+                    builder.append(getHighlightedSquare(currSquareFormat));
+                } else {
+                    builder.append(currSquareFormat);
+                }
                 builder.append(mapPiece(board.getPiece(currPos)));
                 currSquareFormat = flipSquareFormatting(currSquareFormat);
             }
@@ -75,6 +79,14 @@ public class BoardRenderer {
             return EscapeSequences.SET_BG_COLOR_BLACK + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY;
         } else {
             return EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY;
+        }
+    }
+
+    private String getHighlightedSquare(String unhighlighted){
+        if (Objects.equals(unhighlighted, EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY)){
+            return EscapeSequences.SET_BG_COLOR_LIGHT_GREEN + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY;
+        } else {
+            return EscapeSequences.SET_BG_COLOR_DARK_GREEN + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY;
         }
     }
 
