@@ -7,6 +7,8 @@ import java.util.Objects;
 
 public class BoardRenderer {
 
+    ChessGame.TeamColor team;
+
     private static final String WHITE_LETTER_BORDER = EscapeSequences.SET_BG_COLOR_LIGHT_GREY +
             EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + " # " +
             EscapeSequences.SET_TEXT_COLOR_BLACK + " a   b   c  d   e  f   g   h " +
@@ -18,9 +20,11 @@ public class BoardRenderer {
             EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + " # " +
             EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n";
 
-    public BoardRenderer(){}
+    public BoardRenderer(ChessGame.TeamColor team){
+        this.team = team;
+    }
 
-    public String renderBoard(ChessBoard board, ChessGame.TeamColor team, ArrayList<ChessPosition> highlightedSquares){
+    public String renderBoard(ChessBoard board, ArrayList<ChessPosition> highlightedSquares){
         int startCol;
         int startRow;
         int step;

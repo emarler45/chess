@@ -1,63 +1,53 @@
 package client;
 
-import client.exceptions.InvalidParametersException;
-import client.exceptions.ResponseException;
+import chess.*;
+import client.exceptions.*;
 import model.*;
+import ui.BoardRenderer;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;
-import websocket.messages.ServerMessage;
 
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.Scanner;
+import java.util.*;
 
-public class ChessClient implements NotifHandler {
+public class ChessClient {
 
     private String currentUserName;
     private State currState = State.LOGGED_OUT;
     private String authToken;
-    private final ServerFacade facade;
-    private GameREPL gameREPL;
-    private final ChessClientOutput out;
+    private final ChessRemote remote;
     public Scanner scanner = new Scanner(System.in);
+    private BoardRenderer renderer;
+    private ChessGame game;
+    private ConsoleWriter output;
 
 
-    public ChessClient(String url, String outKind){
-        facade = new ServerFacade(url);
-        out = new ChessClientOutput(outKind);
+    public ChessClient(ChessRemote remote, String outKind){
+        this.remote = remote;
+        output = new ConsoleWriter(new ChessClientOutput(outKind));
     }
 
-    public ChessClient(String url){
-        facade = new ServerFacade(url);
-        out = new ChessClientOutput();
-    }
-
-    public void notify(ServerMessage notification){
-        String messageColor = (notification.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) ? EscapeSequences.SET_TEXT_COLOR_RED : "";
-        out.print(messageColor + notification.getMessage() + EscapeSequences.RESET_TEXT_COLOR);
+    public ChessClient(ChessRemote remote){
+        this.remote = remote;
+        output = new ConsoleWriter(new ChessClientOutput());
     }
 
     public void run() {
-        out.printline("Welcome to ekm45's Chess Game!");
-        out.printline(help());
+        output.printGreet();
+        output.printline(help());
         while (currState != State.QUIT) {
-            String result;
-            if (currState == State.IN_GAME){
-                result = doInGameLoop();
-            } else {
-                result = doREPL();
-            }
-            out.printline(result);
+            output.printPrompt((currentUserName != null) ? currentUserName : "");
+            String input = scanner.nextLine();
+            eval(input);
         }
-        out.printline("Goodbye!");
+        output.printBye();
     }
 
-    private String eval(String input){
+    private void eval(String input){
         try {
             String[] tokens = input.toLowerCase().split(" ");
             String cmd = (tokens.length > 0) ? tokens[0] : "help";
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
-            return switch (cmd) {
+            String result = switch (cmd) {
                 case "help" -> help();
 
                 case "login" -> login(params);
@@ -70,34 +60,26 @@ public class ChessClient implements NotifHandler {
                 case "join" -> joinGame(params);
                 case "observe" -> watchGame(params);
                 case "create" -> createGame(params);
+
+                case "redraw" -> redrawBoard();
+                case "leave" -> leaveGame();
+                case "move" -> makeMove(params);
+                case "resign" -> resignGame();
+                case "moves" -> showMoves(params);
+
                 default -> "Command not recognized";
             };
+            output.print(result);
         } catch (ResponseException ex) {
-            return ex.getMessage();
+            output.printError(ex.getMessage());
         }
     }
-
-    private String doREPL() {
-        out.print(getPrompt());
-        String input = scanner.nextLine();
-        return eval(input);
-    }
-
-    private String doInGameLoop(){
-        String result = gameREPL.doREPL();
-        if (Objects.equals(result, "leave")){
-            currState = State.LOGGED_IN;
-            return "Leaving game!";
-        }
-        return result;
-    }
-
 
     private String login(String... params) throws ResponseException{
         try {
             assertLoggedOut();
             assertParamsPresent(2, params.length);
-            LoginResult result = facade.login(params[0], params[1]);
+            LoginResult result = remote.login(params[0], params[1]);
             currState = State.LOGGED_IN;
             this.authToken = result.authToken();
             this.currentUserName = result.username();
@@ -111,7 +93,7 @@ public class ChessClient implements NotifHandler {
         try {
             assertLoggedOut();
             assertParamsPresent(3, params.length);
-            RegisterResult result = facade.register(params[0], params[1], params[2]);
+            RegisterResult result = remote.register(params[0], params[1], params[2]);
             this.authToken = result.authToken();
             this.currentUserName = result.username();
             currState = State.LOGGED_IN;
@@ -124,7 +106,7 @@ public class ChessClient implements NotifHandler {
 
     private String logout(){
         assertLoggedIn();
-        facade.logout(authToken);
+        remote.logout(authToken);
         this.authToken = null;
         this.currentUserName = null;
         currState = State.LOGGED_OUT;
@@ -133,14 +115,14 @@ public class ChessClient implements NotifHandler {
 
     private String deleteGames(){
         assertLoggedOut();
-        facade.delete();
+        remote.delete();
         return "Successfully cleared database!";
     }
 
     private String listGames(){
         assertLoggedIn();
         StringBuilder builder = new StringBuilder();
-        ListGamesResult games = facade.listGames(authToken);
+        ListGamesResult games = remote.listGames(authToken);
         builder.append("Available games:\n");
         for (GameInfo info : games.games()){
             String whitePlayer = (info.whiteUsername() == null) ? "" : info.whiteUsername();
@@ -159,9 +141,10 @@ public class ChessClient implements NotifHandler {
             assertParamsPresent(2, params.length);
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
-            facade.joinGame(authToken, gameID, playerColor);
-            gameREPL = new GameREPL(out, playerColor, currentUserName, authToken); // gameID and facade
+            remote.joinGame(authToken, gameID, playerColor);
+//            gameREPL = new GameREPL(out, playerColor, currentUserName, authToken, gameID, url); //and facade
             currState = State.IN_GAME;
+            renderer = new BoardRenderer(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
             throw new ResponseException("Game ID must be a number!");
@@ -175,7 +158,7 @@ public class ChessClient implements NotifHandler {
             assertLoggedIn();
             assertParamsPresent(1, params.length);
             int gameID = Integer.parseInt(params[0]);
-            gameREPL = new GameREPL(out, "WHITE", currentUserName, authToken);
+//            gameREPL = new GameREPL(out, null, currentUserName, authToken, gameID, url);
             currState = State.IN_GAME;
             return "Observing game %d".formatted(gameID);
         } catch (InvalidParametersException e) {
@@ -189,11 +172,56 @@ public class ChessClient implements NotifHandler {
         try {
             assertLoggedIn();
             assertParamsPresent(1, params.length);
-            CreateGameResult result = facade.createGame(authToken, params[0]);
+            CreateGameResult result = remote.createGame(authToken, params[0]);
             return "Successfully created game %s with ID %d".formatted(params[0], result.gameID());
         } catch (InvalidParametersException e){
             throw new ResponseException(e.getMessage() + "create <name>");
         }
+    }
+
+    private String makeMove(String... move) {
+        return "";
+    }
+
+    private ChessPosition convertInputToPosition(String input){
+        input = input.toLowerCase();
+        HashMap<String, Integer> cols = new HashMap<>(Map.of(
+                "a", 1, "b", 2, "c", 3,"d", 4,
+                "e", 5, "f", 6, "g", 7, "h", 8));
+        String colString = String.valueOf(input.charAt(0));
+        if (!cols.containsKey(colString)){
+            throw new ResponseException("The position %s is invalid!".formatted(input));
+        }
+        int col = cols.get(colString);
+        int row = input.charAt(1) - '0';
+        return new ChessPosition(row, col);
+    }
+
+    private String showMoves(String... position) {
+        if (position.length < 1){
+            throw new ResponseException("You must supply a position!");
+        }
+        ChessPosition toMovePos = convertInputToPosition(position[0]);
+        Collection<ChessMove> targetSquares = game.validMoves(toMovePos);
+        ArrayList<ChessPosition> squaresToHighlight = new ArrayList<>();
+        for (ChessMove move : targetSquares){
+            squaresToHighlight.add(move.getEndPosition());
+        }
+        squaresToHighlight.add(toMovePos);
+        return renderer.renderBoard(game.getBoard(), squaresToHighlight);
+    }
+
+    private String redrawBoard() {
+        return renderer.renderBoard(game.getBoard(), null);
+    }
+
+    private String leaveGame() {
+        renderer = null;
+        return "";
+    }
+
+    private String resignGame() {
+        return "";
     }
 
     public String help(){
@@ -212,8 +240,16 @@ public class ChessClient implements NotifHandler {
                     create <gameName>
                     """;
             case IN_GAME -> """
-                    something
-                    """;
+                Possible commands:
+                help
+                redraw
+                leave
+                move <starting position> <ending position>
+                resign
+                moves <starting position>
+                
+                positions should be formatted as <letter><number>, e.g. a1 or h8
+                """;
             default -> null;
         };
     }
