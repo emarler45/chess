@@ -147,4 +147,13 @@ public class ChessService {
         gamesdao.clearAll();
         authdao.clearAll();
     }
+
+    public String getUsername(String token) throws Exception {
+        if (authdao.verify(token)){
+            var data = authdao.getAuthData(token);
+            return data.username();
+        } else {
+            throw new UnauthorizedException("Invalid Token.");
+        }
+    }
 }

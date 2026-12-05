@@ -17,7 +17,6 @@ public class GameREPL extends Repl {
     private final String authToken;
     private ChessGame.TeamColor userTeam;
     private ChessGame game = new ChessGame();
-    private final WebSocketFacade wsFacade;
     private final BoardRenderer renderer = new BoardRenderer(null);
     private boolean isPlayer = true;
 
@@ -31,8 +30,6 @@ public class GameREPL extends Repl {
             userTeam = ChessGame.TeamColor.WHITE;
             isPlayer = false;
         }
-        wsFacade = new WebSocketFacade();
-        wsFacade.connectToGame(authToken, gameID);
     }
 
     public String doREPL() {

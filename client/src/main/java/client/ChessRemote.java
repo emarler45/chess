@@ -4,8 +4,8 @@ import model.*;
 
 public class ChessRemote {
 
-    private ServerFacade facade;
-    private WebSocketFacade wsFacade;
+    private final ServerFacade facade;
+    private final WebSocketFacade wsFacade;
 
     public ChessRemote(String connectionURL, NotifHandler NotifReceiver){
         facade = new ServerFacade(connectionURL);

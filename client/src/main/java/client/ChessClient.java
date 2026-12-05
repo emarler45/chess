@@ -18,7 +18,7 @@ public class ChessClient {
     public Scanner scanner = new Scanner(System.in);
     private BoardRenderer renderer;
     private ChessGame game;
-    private ConsoleWriter output;
+    private final ConsoleWriter output;
 
 
     public ChessClient(ChessRemote remote, String outKind){
@@ -69,7 +69,7 @@ public class ChessClient {
 
                 default -> "Command not recognized";
             };
-            output.print(result);
+            output.printline(result);
         } catch (ResponseException ex) {
             output.printError(ex.getMessage());
         }
@@ -142,7 +142,6 @@ public class ChessClient {
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
             remote.joinGame(authToken, gameID, playerColor);
-//            gameREPL = new GameREPL(out, playerColor, currentUserName, authToken, gameID, url); //and facade
             currState = State.IN_GAME;
             renderer = new BoardRenderer(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
@@ -265,18 +264,24 @@ public class ChessClient {
         return "Quitting...";
     }
 
-    private boolean isLoggedIn(){
-        return currState == State.LOGGED_IN;
+    private boolean isIncorrectState(State desiredState){
+        return currState != desiredState;
+    }
+
+    private void assertInGame(){
+        if (isIncorrectState(State.IN_GAME)){
+            throw new ResponseException("You are not in a game!");
+        }
     }
 
     private void assertLoggedIn(){
-        if (!isLoggedIn()){
+        if (isIncorrectState(State.LOGGED_IN)){
             throw new ResponseException("You are not logged in!");
         }
     }
 
     private void assertLoggedOut(){
-        if (isLoggedIn()){
+        if (isIncorrectState(State.LOGGED_OUT)){
             throw new ResponseException("You are already logged in!");
         }
     }

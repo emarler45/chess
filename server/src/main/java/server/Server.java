@@ -20,7 +20,8 @@ public class Server {
     private Handler handler;
     private WebSocketHandler wsHandler;
 
-    public Server() {
+    public Server() throws Exception {
+
         wsHandler = new WebSocketHandler();
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
@@ -36,10 +37,11 @@ public class Server {
                     ws.onMessage(wsHandler);
                     ws.onClose(wsHandler);
                 });
-
         // Register your endpoints and exception handlers here.
 
     }
+
+
 
     private void logoutUser(Context ctx){
         try {

@@ -31,7 +31,7 @@ public class WebSocketTests {
     }
 
     @BeforeAll
-    public static void init() throws URISyntaxException {
+    public static void init() throws Exception {
         server = new Server();
         var port = Integer.toString(server.run(0));
         System.out.println("Started test HTTP server on " + port);
