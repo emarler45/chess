@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.websocket.api.Session;
@@ -34,7 +35,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         switch (cmd.getCommandType()) {
             case CONNECT -> {
                 JoinGameCommand newCmd = new Gson().fromJson(wsMessageContext.message(), JoinGameCommand.class);
-                connect(session, cmd.getAuthToken(), newCmd.isPlaying());
+                connect(session, cmd.getAuthToken(), newCmd.getGameID(), newCmd.isPlaying());
             }
             case LEAVE -> leave(session);
             case RESIGN -> resign();
@@ -43,9 +44,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void connect(Session session, String token, boolean isPlaying) {
+    private void connect(Session session, String token, int gameID, boolean isPlaying) {
         try {
-            String username = new ChessService().getUsername(token);
+            ChessService serve = new ChessService();
+            String username = serve.getUsername(token);
+            ChessGame game = serve.getGame(gameID);
             connHandler.add(session, username);
             String notif = "%s has joined the game.".formatted(username);
             ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
