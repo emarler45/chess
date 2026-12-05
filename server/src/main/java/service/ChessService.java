@@ -1,6 +1,5 @@
 package service;
 
-import chess.ChessGame;
 import dataaccess.*;
 import dataaccess.sql.AuthDAOdb;
 import dataaccess.sql.GamesDAOdb;
@@ -158,11 +157,11 @@ public class ChessService {
         }
     }
 
-    public ChessGame getGame(int gameID) throws Exception {
+    public GameData getGameData(int gameID) throws Exception {
         ArrayList<GameData> gamesList = gamesdao.getGameList();
         for (GameData data : gamesList){
             if (data.gameID() == gameID){
-                return data.game();
+                return data;
             }
         }
         throw new DataAccessException("No game with that ID found!");

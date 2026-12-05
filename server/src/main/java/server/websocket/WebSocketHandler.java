@@ -1,13 +1,16 @@
 package server.websocket;
 
-import chess.ChessGame;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
+import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.ChessService;
 import websocket.commands.*;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
+
+import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -48,11 +51,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             ChessService serve = new ChessService();
             String username = serve.getUsername(token);
-            ChessGame game = serve.getGame(gameID);
+            GameData data = serve.getGameData(gameID);
             connHandler.add(session, username);
-            String notif = "%s has joined the game.".formatted(username);
+            String color = (Objects.equals(data.whiteUsername(), username)) ? "WHITE" : "BLACK";
+            String notif = (isPlaying) ? "%s has joined the game as %s.".formatted(username, color) : "%s is observing the game".formatted(username);
             ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
             connHandler.announce(session, joinNotif);
+            LoadGameMessage sendGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "Current game state", data.game());
+            connHandler.messageOne(session, sendGame);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
         }
