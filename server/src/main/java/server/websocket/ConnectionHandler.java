@@ -2,7 +2,6 @@ package server.websocket;
 
 import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
-import server.Server;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -35,6 +34,15 @@ public class ConnectionHandler {
             } catch (IOException e){
                 connections.remove(conn);
             }
+        }
+    }
+
+    public void messageOne(Session session, ServerMessage message){
+        String notifJson = message.toJson();
+        try {
+            session.getRemote().sendString(notifJson);
+        } catch (IOException e){
+            connections.remove(session);
         }
     }
 }

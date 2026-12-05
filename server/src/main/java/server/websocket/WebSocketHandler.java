@@ -65,7 +65,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     }
 
-    private void sendServerError(String errMsg, Session session){
-
+    private void sendServerError(String message, Session session){
+        ServerMessage errMsg = new ServerMessage(ServerMessage.ServerMessageType.ERROR, message);
+        connHandler.messageOne(session, errMsg);
     }
 }
