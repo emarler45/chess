@@ -16,26 +16,38 @@ public class ConsoleWriter implements NotifHandler{
     @Override
     public void notify(ServerMessage notification) {
         switch (notification.getServerMessageType()){
-            case ERROR -> printError(notification.getMessage());
-            case NOTIFICATION -> printNotification(notification.getMessage());
+            case ERROR -> {
+                printError(notification.getMessage());
+                printPrompt();
+            }
+            case NOTIFICATION -> {
+                printNotification(notification.getMessage());
+                printPrompt();
+            }
         }
     }
 
     public void printError(String errorMessage) {
+        printline("");
         printline(EscapeSequences.SET_TEXT_COLOR_RED + errorMessage + EscapeSequences.RESET_TEXT_COLOR);
     }
 
     public void printNotification(String notifMessage){
-        printline(EscapeSequences.SET_TEXT_COLOR_BLUE + "#" + notifMessage + EscapeSequences.RESET_TEXT_COLOR);
+        printline("");
+        printline(EscapeSequences.SET_TEXT_COLOR_BLUE + "### " + notifMessage + EscapeSequences.RESET_TEXT_COLOR);
     }
 
     public void printWarning(String warnMessage){
+        printline("");
         printline(EscapeSequences.SET_TEXT_COLOR_YELLOW + "!!!" + warnMessage + EscapeSequences.RESET_TEXT_COLOR);
     }
 
+    public void printPrompt() {
+        print(EscapeSequences.SET_TEXT_COLOR_BLUE +  ">>>" + EscapeSequences.RESET_TEXT_COLOR + " ");
+    }
+
     public void printPrompt(String name) {
-        String msg = name + " " + EscapeSequences.SET_TEXT_COLOR_BLUE +  ">>>" + EscapeSequences.RESET_TEXT_COLOR + " " ;
-        print(msg);
+        print(name + " " + EscapeSequences.SET_TEXT_COLOR_BLUE +  ">>>" + EscapeSequences.RESET_TEXT_COLOR + " ");
     }
 
     public void printGreet() {
