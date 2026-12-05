@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
-import websocket.commands.MakeMoveCommand;
-import websocket.commands.UserGameCommand;
+import service.ChessService;
+import websocket.commands.*;
 import websocket.messages.ServerMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -32,18 +32,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         UserGameCommand cmd = new Gson().fromJson(wsMessageContext.message(), UserGameCommand.class);
         var session = wsMessageContext.session;
         switch (cmd.getCommandType()) {
-            case CONNECT -> connect(session, cmd.getAuthToken(), cmd.getUsername());
+            case CONNECT -> {
+                JoinGameCommand newCmd = new Gson().fromJson(wsMessageContext.message(), JoinGameCommand.class);
+                connect(session, cmd.getAuthToken(), newCmd.isPlaying());
+            }
             case LEAVE -> leave(session);
             case RESIGN -> resign();
             case MAKE_MOVE -> makeMove(new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class));
+            default -> sendServerError("Unknown command received", session);
         }
     }
 
-    private void connect(Session session, String token, String username) {
-        connHandler.add(session, username);
-        String notif = "%s has joined the game.".formatted(username);
-        ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
-        connHandler.announce(session, joinNotif);
+    private void connect(Session session, String token, boolean isPlaying) {
+        try {
+            String username = new ChessService().getUsername(token);
+            connHandler.add(session, username);
+            String notif = "%s has joined the game.".formatted(username);
+            ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
+            connHandler.announce(session, joinNotif);
+        } catch (Exception e){
+            sendServerError(e.getMessage(), session);
+        }
     }
 
     private void leave(Session session){
@@ -53,6 +62,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void resign(){}
 
     private void makeMove(MakeMoveCommand moveCmd){
+
+    }
+
+    private void sendServerError(String errMsg, Session session){
 
     }
 }

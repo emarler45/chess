@@ -4,6 +4,7 @@ import chess.ChessMove;
 import client.exceptions.ResponseException;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.JoinGameCommand;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
@@ -35,35 +36,42 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void connectToGame(String token, String username, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, username, gameID);
+    public void connectToGame(String token, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, true, null);
+    }
+
+    public void observeGame(String token, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, false, null);
     }
 
     public void resignGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, null, gameID);
+        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID, false, null);
     }
 
     public void leaveGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, null, gameID);
-    }
-
-    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, String username, int gameID){
-        try {
-            UserGameCommand userCmd = new UserGameCommand(type, token, username, gameID);
-            session.getBasicRemote().sendText(new Gson().toJson(userCmd));
-        } catch (IOException e) {
-            throw new ResponseException(e.getMessage());
-        }
+        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, gameID, false, null);
     }
 
     public void makeMove(ChessMove move, String token, int gameID) {
+        makeAndSendCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, true, move);
+    }
+
+    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, int gameID, boolean isPlaying, ChessMove move){
         try {
-            MakeMoveCommand userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, null, gameID, move);
+            UserGameCommand userCmd;
+            switch (type){
+                case CONNECT -> userCmd = new JoinGameCommand(type, token, gameID, isPlaying);
+                case MAKE_MOVE -> userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, move);
+                default -> userCmd = new UserGameCommand(type, token, gameID);
+            }
             session.getBasicRemote().sendText(new Gson().toJson(userCmd));
         } catch (IOException e) {
-            throw new ResponseException(e.getMessage());
+            throw new ResponseException("Failure to send command:" + e.getMessage());
+        } catch (Exception e) {
+            throw new ResponseException("Server failure.");
         }
     }
+
 
 
     @Override

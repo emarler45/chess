@@ -142,7 +142,7 @@ public class ChessClient {
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
             remote.joinGame(authToken, currentUserName, gameID, playerColor);
-            currState = State.IN_GAME;
+            currState = State.PLAYING;
             renderer = new BoardRenderer(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
@@ -158,7 +158,8 @@ public class ChessClient {
             assertParamsPresent(1, params.length);
             int gameID = Integer.parseInt(params[0]);
 //            gameREPL = new GameREPL(out, null, currentUserName, authToken, gameID, url);
-            currState = State.IN_GAME;
+            currState = State.OBSERVING;
+            remote.observeGame(authToken, currentUserName, gameID);
             return "Observing game %d".formatted(gameID);
         } catch (InvalidParametersException e) {
             throw new ResponseException(e.getMessage() + "observe <ID>");
@@ -179,6 +180,7 @@ public class ChessClient {
     }
 
     private String makeMove(String... move) {
+        assertPlayingGame();
         return "";
     }
 
@@ -238,23 +240,31 @@ public class ChessClient {
                     observe <gameID>
                     create <gameName>
                     """;
-            case IN_GAME -> """
+            case PLAYING -> """
                 Possible commands:
                 help
                 redraw
                 leave
                 move <starting position> <ending position>
                 resign
-                moves <starting position>
+                moves <piece position>
                 
                 positions should be formatted as <letter><number>, e.g. a1 or h8
                 """;
+            case OBSERVING -> """
+                    Possible commands:
+                    help
+                    redraw
+                    leave
+                    moves <piece position>
+                    
+                    positions should be formatted as <letter><number>, e.g. a1 or h8""";
             default -> null;
         };
     }
 
     private String quit(){
-        if (currState == State.IN_GAME){
+        if (currState == State.OBSERVING || currState == State.PLAYING){
             return "You must leave your game first!";
         }
         if (currState == State.LOGGED_IN){
@@ -269,8 +279,14 @@ public class ChessClient {
     }
 
     private void assertInGame(){
-        if (isIncorrectState(State.IN_GAME)){
+        if (isIncorrectState(State.PLAYING) && isIncorrectState(State.OBSERVING)){
             throw new ResponseException("You are not in a game!");
+        }
+    }
+
+    private void assertPlayingGame(){
+        if (isIncorrectState(State.PLAYING)){
+            throw new ResponseException("You are not playing a game!");
         }
     }
 

@@ -38,15 +38,15 @@ public class ChessRemote {
     public void joinGame(String token, String username, int gameID, String color){
         facade.joinGame(token, gameID, color);
         wsFacade = new WebSocketFacade(connUrl, notifHandler);
-        wsFacade.connectToGame(token, username,  gameID);
+        wsFacade.connectToGame(token, gameID);
     }
 
     public CreateGameResult createGame(String token, String name){
         return facade.createGame(token, name);
     }
 
-    public void observeGame(String token, int gameID){
-        wsFacade.connectToGame(token, null, gameID);
+    public void observeGame(String token, String username, int gameID){
+        wsFacade.observeGame(token, gameID);
     }
 
 }
