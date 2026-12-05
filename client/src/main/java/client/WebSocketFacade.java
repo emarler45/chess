@@ -16,7 +16,7 @@ public class WebSocketFacade extends Endpoint {
 
     private final NotifHandler notifHandler;
     private final Session session;
-    private final Gson srlzr = new Gson();
+//    private final Gson srlzr = new Gson();
 
     public WebSocketFacade(String url, NotifHandler handler){
         try {
@@ -35,22 +35,22 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void connectToGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID);
+    public void connectToGame(String token, String username, int gameID){
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, username, gameID);
     }
 
     public void resignGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID);
+        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, null, gameID);
     }
 
     public void leaveGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, gameID);
+        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, null, gameID);
     }
 
-    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, int gameID){
+    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, String username, int gameID){
         try {
-            UserGameCommand userCmd = new UserGameCommand(type, token, gameID);
-            session.getBasicRemote().sendText(srlzr.toJson(userCmd));
+            UserGameCommand userCmd = new UserGameCommand(type, token, username, gameID);
+            session.getBasicRemote().sendText(new Gson().toJson(userCmd));
         } catch (IOException e) {
             throw new ResponseException(e.getMessage());
         }
@@ -58,8 +58,8 @@ public class WebSocketFacade extends Endpoint {
 
     public void makeMove(ChessMove move, String token, int gameID) {
         try {
-            MakeMoveCommand userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, move);
-            session.getBasicRemote().sendText(srlzr.toJson(userCmd));
+            MakeMoveCommand userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, null, gameID, move);
+            session.getBasicRemote().sendText(new Gson().toJson(userCmd));
         } catch (IOException e) {
             throw new ResponseException(e.getMessage());
         }

@@ -5,11 +5,14 @@ import model.*;
 public class ChessRemote {
 
     private final ServerFacade facade;
-    private final WebSocketFacade wsFacade;
+    private WebSocketFacade wsFacade;
+    private String connUrl;
+    private NotifHandler notifHandler;
 
     public ChessRemote(String connectionURL, NotifHandler NotifReceiver){
         facade = new ServerFacade(connectionURL);
-        wsFacade = new WebSocketFacade(connectionURL, NotifReceiver);
+        connUrl = connectionURL;
+        notifHandler = NotifReceiver;
     }
 
     public LoginResult login(String username, String password){
@@ -32,9 +35,10 @@ public class ChessRemote {
         facade.delete();
     }
 
-    public void joinGame(String token, int gameID, String color){
+    public void joinGame(String token, String username, int gameID, String color){
         facade.joinGame(token, gameID, color);
-        wsFacade.connectToGame(token, gameID);
+        wsFacade = new WebSocketFacade(connUrl, notifHandler);
+        wsFacade.connectToGame(token, username,  gameID);
     }
 
     public CreateGameResult createGame(String token, String name){
@@ -42,7 +46,7 @@ public class ChessRemote {
     }
 
     public void observeGame(String token, int gameID){
-        wsFacade.connectToGame(token, gameID);
+        wsFacade.connectToGame(token, null, gameID);
     }
 
 }

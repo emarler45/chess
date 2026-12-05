@@ -141,7 +141,7 @@ public class ChessClient {
             assertParamsPresent(2, params.length);
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
-            remote.joinGame(authToken, gameID, playerColor);
+            remote.joinGame(authToken, currentUserName, gameID, playerColor);
             currState = State.IN_GAME;
             renderer = new BoardRenderer(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());

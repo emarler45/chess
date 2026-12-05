@@ -12,7 +12,7 @@ import java.util.Objects;
  */
 public class ServerMessage {
 
-    private final Gson srlzr = new Gson();
+    private static final Gson srlzr = new Gson();
     ServerMessageType serverMessageType;
     String message;
 
