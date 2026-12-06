@@ -141,9 +141,9 @@ public class ChessClient {
             assertParamsPresent(2, params.length);
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
-            remote.joinGame(authToken, currentUserName, gameID, playerColor);
+            remote.joinGame(authToken, gameID, playerColor);
             currState = State.PLAYING;
-            renderer = new BoardRenderer(ChessGame.TeamColor.valueOf(playerColor));
+            output.setTeam(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
             throw new ResponseException("Game ID must be a number!");
@@ -203,17 +203,13 @@ public class ChessClient {
             throw new ResponseException("You must supply a position!");
         }
         ChessPosition toMovePos = convertInputToPosition(position[0]);
-        Collection<ChessMove> targetSquares = game.validMoves(toMovePos);
-        ArrayList<ChessPosition> squaresToHighlight = new ArrayList<>();
-        for (ChessMove move : targetSquares){
-            squaresToHighlight.add(move.getEndPosition());
-        }
-        squaresToHighlight.add(toMovePos);
-        return renderer.renderBoard(game.getBoard(), squaresToHighlight);
+        output.drawHighlightedBoard(toMovePos);
+        return "";
     }
 
     private String redrawBoard() {
-        return renderer.renderBoard(game.getBoard(), null);
+        output.redrawBoard();
+        return "";
     }
 
     private String leaveGame() {

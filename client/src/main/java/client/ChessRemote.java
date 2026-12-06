@@ -35,7 +35,7 @@ public class ChessRemote {
         facade.delete();
     }
 
-    public void joinGame(String token, String username, int gameID, String color){
+    public void joinGame(String token, int gameID, String color){
         facade.joinGame(token, gameID, color);
         wsFacade = new WebSocketFacade(connUrl, notifHandler);
         wsFacade.connectToGame(token, gameID);

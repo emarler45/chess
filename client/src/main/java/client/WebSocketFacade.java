@@ -7,6 +7,7 @@ import jakarta.websocket.*;
 import websocket.commands.JoinGameCommand;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -17,7 +18,7 @@ public class WebSocketFacade extends Endpoint {
 
     private final NotifHandler notifHandler;
     private final Session session;
-//    private final Gson srlzr = new Gson();
+    private final Gson srlzr = new Gson();
 
     public WebSocketFacade(String url, NotifHandler handler){
         try {
@@ -29,6 +30,9 @@ public class WebSocketFacade extends Endpoint {
 
             this.session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMsg = new Gson().fromJson(message, ServerMessage.class);
+                if (serverMsg.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME){
+                    serverMsg = new Gson().fromJson(message, LoadGameMessage.class);
+                }
                 notifHandler.notify(serverMsg);
             });
         } catch (DeploymentException | IOException | URISyntaxException e) {

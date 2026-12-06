@@ -10,4 +10,8 @@ public class LoadGameMessage extends ServerMessage{
         super(type, msg);
         this.game = game;
     }
+
+    public ChessGame getGame(){
+        return game;
+    }
 }
