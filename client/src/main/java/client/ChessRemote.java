@@ -69,4 +69,8 @@ public class ChessRemote {
     public void resignGame(String authToken, int gameID) {
         wsFacade.resignGame(authToken, gameID);
     }
+
+    public void leaveGame(String token, int gameID){
+        wsFacade.leaveGame(token, gameID);
+    }
 }

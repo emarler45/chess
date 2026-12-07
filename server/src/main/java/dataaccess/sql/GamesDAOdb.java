@@ -113,6 +113,25 @@ public class GamesDAOdb implements GamesDAO {
         return resultList;
     }
 
+    public ArrayList<GameData> getGame(String username) throws DataAccessException {
+        ArrayList<GameData> resultList = new ArrayList<>();
+        String statement = "SELECT * FROM games WHERE white = ? OR black = ?";
+        try (var conn = DatabaseManager.getConnection()){
+            try (var prepStatement = conn.prepareStatement(statement)){
+                prepStatement.setString(1, username);
+                prepStatement.setString(2, username);
+                try (ResultSet resSet = prepStatement.executeQuery()) {
+                    while (resSet.next()){
+                        resultList.add(readGame(resSet));
+                    }
+                }
+            }
+        } catch (SQLException sqle){
+            throw new DataAccessException("Failed to access database: %s".formatted(sqle.getMessage()));
+        }
+        return resultList;
+    }
+
     @Override
     public void clearAll() throws DataAccessException {
         String statement = "TRUNCATE games";

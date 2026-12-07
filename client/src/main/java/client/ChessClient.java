@@ -211,6 +211,11 @@ public class ChessClient {
     }
 
     private String leaveGame() {
+        assertInGame();
+        remote.leaveGame(authToken, currGame);
+        team = null;
+        currGame = 0;
+        currState = State.LOGGED_IN;
         return "";
     }
 

@@ -14,6 +14,7 @@ import websocket.commands.*;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -25,7 +26,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleClose(@NotNull WsCloseContext wsCloseContext) {
         System.out.println("Connection closed");
-        leave(wsCloseContext.session);
+        leave(wsCloseContext.session, null);
     }
 
     @Override
@@ -44,7 +45,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 JoinGameCommand newCmd = new Gson().fromJson(wsMessageContext.message(), JoinGameCommand.class);
                 connect(session, cmd.getAuthToken(), newCmd.getGameID(), newCmd.isPlaying());
             }
-            case LEAVE -> leave(session);
+            case LEAVE -> leave(session, cmd.getAuthToken());
             case RESIGN -> resign(session, cmd);
             case MAKE_MOVE -> makeMove(new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class), session);
             default -> sendServerError("Unknown command received", session);
@@ -68,10 +69,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void leave(Session session){
-        String leaveUser = connHandler.getUsername(session);
-        connHandler.remove(session);
-        ServerMessage leaveNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s has disconnected.".formatted(leaveUser));
+    private void leave(Session session, String token){
+        try {
+            ChessService serve = new ChessService();
+            String leaveUser = connHandler.getUsername(session);
+            ArrayList<GameData> games = serve.getGames(leaveUser);
+            for (GameData data : games){
+                if (Objects.equals(data.whiteUsername(), leaveUser)) {
+                    serve.updateGame(new GameData(null, data.blackUsername(), data.gameID(), data.gameName(), data.game()));
+                } else {
+                    serve.updateGame(new GameData(data.whiteUsername(), null, data.gameID(), data.gameName(), data.game()));
+                }
+            }
+            connHandler.remove(session);
+            ServerMessage leaveNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s has disconnected.".formatted(leaveUser));
+            connHandler.announce(leaveNotif);
+        } catch (Exception e) {
+            sendServerError(e.getMessage(), session);
+        }
     }
 
     private void resign(Session session, UserGameCommand cmd){
@@ -121,8 +136,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
             String startString = moveRequested.getStartPosition().toUserString();
             String endString = moveRequested.getEndPosition().toUserString();
-            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString), currGame);
+            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "", currGame);
             connHandler.announce(loadMsg);
+            ServerMessage moveNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString));
+            connHandler.announce(session, moveNotif);
             ChessGame.TeamColor enemyColor = (actorTeam == ChessGame.TeamColor.WHITE) ? ChessGame.TeamColor.BLACK : ChessGame.TeamColor.WHITE;
             handleGameConditions(currGame, enemyColor);
         } catch (Exception e){

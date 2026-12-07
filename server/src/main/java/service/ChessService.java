@@ -175,4 +175,8 @@ public class ChessService {
             throw new DataAccessException("Failed to update game");
         }
     }
+
+    public ArrayList<GameData> getGames(String username) throws DataAccessException{
+        return gamesdao.getGames(username);
+    }
 }
