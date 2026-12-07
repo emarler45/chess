@@ -130,6 +130,7 @@ public class ChessGame {
      * @throws InvalidMoveException if move is invalid
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
+        if (isInCheckmate(currTeam)) {throw new InvalidMoveException("The game is over!");}
         ChessPosition start = move.getStartPosition();
         ChessPosition end = move.getEndPosition();
         ChessPiece pieceToMove = board.getPiece(start);

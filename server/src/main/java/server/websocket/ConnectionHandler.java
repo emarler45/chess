@@ -45,4 +45,8 @@ public class ConnectionHandler {
             connections.remove(session);
         }
     }
+
+    public String getUsername(Session session){
+        return connections.get(session);
+    }
 }

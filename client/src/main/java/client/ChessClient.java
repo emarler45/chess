@@ -216,7 +216,11 @@ public class ChessClient {
 
     private String resignGame() {
         assertPlayingGame();
-        remote.resignGame(authToken, currGame);
+        output.printline("Are you sure? Type 'resign' again to confirm.");
+        String response = scanner.nextLine().toLowerCase();
+        if (response.equals("resign")){
+            remote.resignGame(authToken, currGame);
+        }
         return "";
     }
 
