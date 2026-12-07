@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessMove;
 import chess.ChessPosition;
 import model.*;
 
@@ -57,5 +58,9 @@ public class ChessRemote {
 
     public void showMoves(ChessPosition toMovePos) {
         notifHandler.drawHighlightedBoard(toMovePos);
+    }
+
+    public void makeMove(String token, int gameID, ChessMove moveToMake) {
+        wsFacade.makeMove(moveToMake, token, gameID);
     }
 }

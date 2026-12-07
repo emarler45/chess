@@ -133,7 +133,8 @@ public class ChessGame {
         ChessPosition start = move.getStartPosition();
         ChessPosition end = move.getEndPosition();
         ChessPiece pieceToMove = board.getPiece(start);
-        if (pieceToMove == null || pieceToMove.getTeamColor() != currTeam) {throw new InvalidMoveException();}
+        if (pieceToMove == null) {throw new InvalidMoveException("There is no piece at that position.");}
+        if (pieceToMove.getTeamColor() != currTeam) {throw new InvalidMoveException("It is not your turn!");}
         Collection<ChessMove> validList = validMoves(start);
         if (validList.contains(move)){
             board.removePiece(start);
@@ -149,7 +150,7 @@ public class ChessGame {
             } else {
                 board.addPiece(end, pieceToMove);
             }
-        } else {throw new InvalidMoveException();}
+        } else {throw new InvalidMoveException("That is not a valid move!");}
         if (currTeam == TeamColor.WHITE){
             if (pieceToMove.getPieceType() == ChessPiece.PieceType.KING){
                 whiteKingPos = end;

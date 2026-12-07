@@ -6,6 +6,7 @@ import dataaccess.sql.GamesDAOdb;
 import dataaccess.sql.UserDAOdb;
 import model.*;
 
+import javax.xml.crypto.Data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -165,5 +166,13 @@ public class ChessService {
             }
         }
         throw new DataAccessException("No game with that ID found!");
+    }
+
+    public void updateGame(GameData newData) throws DataAccessException {
+        try {
+            gamesdao.updateGame(newData);
+        } catch (Exception e) {
+            throw new DataAccessException("Failed to update game");
+        }
     }
 }

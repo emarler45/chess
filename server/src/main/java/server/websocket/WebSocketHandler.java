@@ -1,5 +1,7 @@
 package server.websocket;
 
+import chess.ChessGame;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.GameData;
@@ -42,7 +44,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
             case LEAVE -> leave(session);
             case RESIGN -> resign();
-            case MAKE_MOVE -> makeMove(new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class));
+            case MAKE_MOVE -> makeMove(new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class), session);
             default -> sendServerError("Unknown command received", session);
         }
     }
@@ -70,8 +72,20 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void resign(){}
 
-    private void makeMove(MakeMoveCommand moveCmd){
-
+    private void makeMove(MakeMoveCommand moveCmd, Session session){
+        try {
+            ChessService serve = new ChessService();
+            GameData currGameData = serve.getGameData(moveCmd.getGameID());
+            ChessMove moveRequested = moveCmd.getMove();
+            ChessGame currGame = currGameData.game();
+            currGame.makeMove(moveRequested);
+            String username = serve.getUsername(moveCmd.getAuthToken());
+            serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
+            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) moved %s to %s".formatted(), currGame);
+            connHandler.announce(loadMsg);
+        } catch (Exception e){
+            sendServerError(e.getMessage(), session);
+        }
     }
 
     private void sendServerError(String message, Session session){

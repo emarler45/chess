@@ -3,7 +3,6 @@ package client;
 import chess.*;
 import client.exceptions.*;
 import model.*;
-import ui.BoardRenderer;
 import ui.ChessClientOutput;
 import ui.EscapeSequences;
 
@@ -14,6 +13,7 @@ public class ChessClient {
     private String currentUserName;
     private State currState = State.LOGGED_OUT;
     private String authToken;
+    private int currGame;
     private final ChessRemote remote;
     public Scanner scanner = new Scanner(System.in);
     private final ConsoleWriter output;
@@ -76,7 +76,7 @@ public class ChessClient {
     private String login(String... params) throws ResponseException{
         try {
             assertLoggedOut();
-            assertParamsPresent(2, params.length);
+            assertCorrectLength(2, params.length);
             LoginResult result = remote.login(params[0], params[1]);
             currState = State.LOGGED_IN;
             this.authToken = result.authToken();
@@ -90,7 +90,7 @@ public class ChessClient {
     private String register(String... params){
         try {
             assertLoggedOut();
-            assertParamsPresent(3, params.length);
+            assertCorrectLength(3, params.length);
             RegisterResult result = remote.register(params[0], params[1], params[2]);
             this.authToken = result.authToken();
             this.currentUserName = result.username();
@@ -136,11 +136,12 @@ public class ChessClient {
     private String joinGame(String... params){
         try {
             assertLoggedIn();
-            assertParamsPresent(2, params.length);
+            assertCorrectLength(2, params.length);
             int gameID = Integer.parseInt(params[0]);
             String playerColor = params[1].toUpperCase();
             remote.joinGame(authToken, gameID, playerColor);
             currState = State.PLAYING;
+            currGame = gameID;
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
             throw new ResponseException("Game ID must be a number!");
@@ -152,7 +153,7 @@ public class ChessClient {
     private String watchGame(String... params){
         try {
             assertLoggedIn();
-            assertParamsPresent(1, params.length);
+            assertCorrectLength(1, params.length);
             int gameID = Integer.parseInt(params[0]);
 //            gameREPL = new GameREPL(out, null, currentUserName, authToken, gameID, url);
             currState = State.OBSERVING;
@@ -168,7 +169,7 @@ public class ChessClient {
     private String createGame(String... params){
         try {
             assertLoggedIn();
-            assertParamsPresent(1, params.length);
+            assertCorrectLength(1, params.length);
             CreateGameResult result = remote.createGame(authToken, params[0]);
             return "Successfully created game %s with ID %d".formatted(params[0], result.gameID());
         } catch (InvalidParametersException e){
@@ -177,12 +178,27 @@ public class ChessClient {
     }
 
     private String makeMove(String... move) {
-        assertPlayingGame();
+        try {
+            assertPlayingGame();
+            assertCorrectLength(2, move.length);
+            ChessPosition startPos = convertInputToPosition(move[0]);
+            ChessPosition endPos = convertInputToPosition(move[1]);
+            ChessPiece.PieceType promoType = (move.length > 3) ? ChessPiece.PieceType.valueOf(move[2].toUpperCase()) : null;
+            ChessMove moveToMake = new ChessMove(startPos, endPos, promoType);
+            remote.makeMove(authToken, currGame, moveToMake);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseException("Please enter a full piece name for your promotion piece.");
+        }
         return "";
     }
 
     private ChessPosition convertInputToPosition(String input){
         input = input.toLowerCase();
+        try {
+            assertCorrectLength(2, input.length());
+        } catch (ResponseException e){
+            throw new ResponseException("Move format is <letter><number>, e.g. a1");
+        }
         HashMap<String, Integer> cols = new HashMap<>(Map.of(
                 "a", 1, "b", 2, "c", 3,"d", 4,
                 "e", 5, "f", 6, "g", 7, "h", 8));
@@ -294,7 +310,7 @@ public class ChessClient {
         }
     }
 
-    private void assertParamsPresent(int exp, int actual){
+    private void assertCorrectLength(int exp, int actual){
         if (actual < exp){
             throw new InvalidParametersException("Command format: ");
         }
