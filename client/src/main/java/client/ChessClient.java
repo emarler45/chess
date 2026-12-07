@@ -14,6 +14,7 @@ public class ChessClient {
     private State currState = State.LOGGED_OUT;
     private String authToken;
     private int currGame;
+    private String team;
     private final ChessRemote remote;
     public Scanner scanner = new Scanner(System.in);
     private final ConsoleWriter output;
@@ -138,8 +139,8 @@ public class ChessClient {
             assertLoggedIn();
             assertCorrectLength(2, params.length);
             int gameID = Integer.parseInt(params[0]);
-            String playerColor = params[1].toUpperCase();
-            remote.joinGame(authToken, gameID, playerColor);
+            team =  params[1].toUpperCase();
+            remote.joinGame(authToken, gameID, team);
             currState = State.PLAYING;
             currGame = gameID;
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
@@ -185,7 +186,7 @@ public class ChessClient {
             ChessPosition endPos = convertInputToPosition(move[1]);
             ChessPiece.PieceType promoType = (move.length > 3) ? ChessPiece.PieceType.valueOf(move[2].toUpperCase()) : null;
             ChessMove moveToMake = new ChessMove(startPos, endPos, promoType);
-            remote.makeMove(authToken, currGame, moveToMake);
+            remote.makeMove(authToken, currGame, moveToMake, team);
         } catch (IllegalArgumentException e) {
             throw new ResponseException("Please enter a full piece name for your promotion piece.");
         }

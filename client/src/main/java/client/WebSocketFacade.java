@@ -40,31 +40,31 @@ public class WebSocketFacade extends Endpoint {
     }
 
     public void connectToGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, true, null);
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, true, null, null);
     }
 
     public void observeGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, false, null);
+        makeAndSendCommand(UserGameCommand.CommandType.CONNECT, token, gameID, false, null, null);
     }
 
     public void resignGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID, false, null);
+        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID, false, null, null);
     }
 
     public void leaveGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, gameID, false, null);
+        makeAndSendCommand(UserGameCommand.CommandType.LEAVE, token, gameID, false, null, null);
     }
 
-    public void makeMove(ChessMove move, String token, int gameID) {
-        makeAndSendCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, true, move);
+    public void makeMove(ChessMove move, String token, int gameID, String team) {
+        makeAndSendCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, true, move, team);
     }
 
-    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, int gameID, boolean isPlaying, ChessMove move){
+    public void makeAndSendCommand(UserGameCommand.CommandType type, String token, int gameID, boolean isPlaying, ChessMove move, String team){
         try {
             UserGameCommand userCmd;
             switch (type){
                 case CONNECT -> userCmd = new JoinGameCommand(type, token, gameID, isPlaying);
-                case MAKE_MOVE -> userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, move);
+                case MAKE_MOVE -> userCmd = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, token, gameID, move, team);
                 default -> userCmd = new UserGameCommand(type, token, gameID);
             }
             session.getBasicRemote().sendText(new Gson().toJson(userCmd));

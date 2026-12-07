@@ -8,8 +8,8 @@ public class ChessRemote {
 
     private final ServerFacade facade;
     private WebSocketFacade wsFacade;
-    private String connUrl;
-    private ConsoleWriter notifHandler;
+    private final String connUrl;
+    private final ConsoleWriter notifHandler;
 
     public ChessRemote(String connectionURL, ConsoleWriter NotifReceiver){
         facade = new ServerFacade(connectionURL);
@@ -60,7 +60,7 @@ public class ChessRemote {
         notifHandler.drawHighlightedBoard(toMovePos);
     }
 
-    public void makeMove(String token, int gameID, ChessMove moveToMake) {
-        wsFacade.makeMove(moveToMake, token, gameID);
+    public void makeMove(String token, int gameID, ChessMove moveToMake, String team) {
+        wsFacade.makeMove(moveToMake, token, gameID, team);
     }
 }

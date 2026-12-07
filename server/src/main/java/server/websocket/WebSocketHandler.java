@@ -2,6 +2,7 @@ package server.websocket;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.GameData;
@@ -75,13 +76,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void makeMove(MakeMoveCommand moveCmd, Session session){
         try {
             ChessService serve = new ChessService();
+            ChessGame.TeamColor actorTeam = moveCmd.getTeam();
             GameData currGameData = serve.getGameData(moveCmd.getGameID());
-            ChessMove moveRequested = moveCmd.getMove();
             ChessGame currGame = currGameData.game();
+            ChessMove moveRequested = moveCmd.getMove();
+            if (actorTeam != currGame.getBoard().getPiece(moveRequested.getStartPosition()).getTeamColor()){
+                throw new InvalidMoveException("You cannot move an opponent's piece!");
+            }
             currGame.makeMove(moveRequested);
             String username = serve.getUsername(moveCmd.getAuthToken());
             serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
-            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) moved %s to %s".formatted(), currGame);
+            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) made move %s to %s".formatted(username, actorTeam, moveRequested.getStartPosition(), moveRequested.getEndPosition()), currGame);
             connHandler.announce(loadMsg);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
