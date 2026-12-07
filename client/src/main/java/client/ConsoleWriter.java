@@ -31,13 +31,21 @@ public class ConsoleWriter implements NotifHandler{
                 printPrompt();
             }
             case NOTIFICATION -> {
-                printNotification(notification.getMessage());
+                sortNotification(notification.getMessage());
                 printPrompt();
             }
             case LOAD_GAME -> {
                 loadGame((LoadGameMessage) notification);
                 printPrompt();
             }
+        }
+    }
+
+    private void sortNotification(String message) {
+        if (message.contains("check") || message.contains("mate")){
+            printWarning(message);
+        } else {
+            printNotification(message);
         }
     }
 
