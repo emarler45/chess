@@ -182,8 +182,8 @@ public class ChessClient {
         try {
             assertPlayingGame();
             assertCorrectLength(2, move.length);
-            ChessPosition startPos = convertInputToPosition(move[0]);
-            ChessPosition endPos = convertInputToPosition(move[1]);
+            ChessPosition startPos = new ChessPosition(move[0]);
+            ChessPosition endPos = new ChessPosition(move[1]);
             ChessPiece.PieceType promoType = (move.length > 3) ? ChessPiece.PieceType.valueOf(move[2].toUpperCase()) : null;
             ChessMove moveToMake = new ChessMove(startPos, endPos, promoType);
             remote.makeMove(authToken, currGame, moveToMake, team);
@@ -193,30 +193,11 @@ public class ChessClient {
         return "";
     }
 
-    private ChessPosition convertInputToPosition(String input){
-        input = input.toLowerCase();
-        try {
-            assertCorrectLength(2, input.length());
-        } catch (ResponseException e){
-            throw new ResponseException("Move format is <letter><number>, e.g. a1");
-        }
-        HashMap<String, Integer> cols = new HashMap<>(Map.of(
-                "a", 1, "b", 2, "c", 3,"d", 4,
-                "e", 5, "f", 6, "g", 7, "h", 8));
-        String colString = String.valueOf(input.charAt(0));
-        if (!cols.containsKey(colString)){
-            throw new ResponseException("The position %s is invalid!".formatted(input));
-        }
-        int col = cols.get(colString);
-        int row = input.charAt(1) - '0';
-        return new ChessPosition(row, col);
-    }
-
     private String showMoves(String... position) {
         if (position.length < 1){
             throw new ResponseException("You must supply a position!");
         }
-        ChessPosition toMovePos = convertInputToPosition(position[0]);
+        ChessPosition toMovePos = new ChessPosition(position[0]);
         remote.showMoves(toMovePos);
         return "";
     }
