@@ -60,7 +60,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             String notif = (isPlaying) ? "%s has joined the game as %s.".formatted(username, color) : "%s is observing the game".formatted(username);
             ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
             connHandler.announce(session, joinNotif);
-            LoadGameMessage sendGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "Current game state", data.game());
+            LoadGameMessage sendGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "Current game state: ", data.game());
             connHandler.messageOne(session, sendGame);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);

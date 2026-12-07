@@ -49,7 +49,9 @@ public class ChessRemote {
     }
 
     public void observeGame(String token, String username, int gameID){
+        wsFacade = new WebSocketFacade(connUrl, notifHandler);
         wsFacade.observeGame(token, gameID);
+        notifHandler.setTeam("WHITE");
     }
 
     public void redrawBoard(){
