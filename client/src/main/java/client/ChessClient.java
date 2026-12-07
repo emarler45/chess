@@ -215,6 +215,8 @@ public class ChessClient {
     }
 
     private String resignGame() {
+        assertPlayingGame();
+        remote.resignGame(authToken, currGame);
         return "";
     }
 

@@ -48,7 +48,7 @@ public class WebSocketFacade extends Endpoint {
     }
 
     public void resignGame(String token, int gameID){
-        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID, false, null, null);
+        makeAndSendCommand(UserGameCommand.CommandType.RESIGN, token, gameID, true, null, null);
     }
 
     public void leaveGame(String token, int gameID){

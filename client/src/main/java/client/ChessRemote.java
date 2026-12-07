@@ -65,4 +65,8 @@ public class ChessRemote {
     public void makeMove(String token, int gameID, ChessMove moveToMake, String team) {
         wsFacade.makeMove(moveToMake, token, gameID, team);
     }
+
+    public void resignGame(String authToken, int gameID) {
+        wsFacade.resignGame(authToken, gameID);
+    }
 }

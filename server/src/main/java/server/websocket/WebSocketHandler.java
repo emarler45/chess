@@ -71,7 +71,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     }
 
-    private void resign(){}
+    private void resign(){
+
+    }
 
     private void makeMove(MakeMoveCommand moveCmd, Session session){
         try {
@@ -83,15 +85,31 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             if (actorTeam != currGame.getBoard().getPiece(moveRequested.getStartPosition()).getTeamColor()){
                 throw new InvalidMoveException("You cannot move an opponent's piece!");
             }
-            currGame.makeMove(moveRequested);
             String username = serve.getUsername(moveCmd.getAuthToken());
+            currGame.makeMove(moveRequested);
             serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
             String startString = moveRequested.getStartPosition().toUserString();
             String endString = moveRequested.getEndPosition().toUserString();
             LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString), currGame);
             connHandler.announce(loadMsg);
+            ChessGame.TeamColor enemyColor = (actorTeam == ChessGame.TeamColor.WHITE) ? ChessGame.TeamColor.BLACK : ChessGame.TeamColor.WHITE;
+            handleGameConditions(currGame, enemyColor);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
+        }
+    }
+
+    private void handleGameConditions(ChessGame game, ChessGame.TeamColor color){
+        if (game.isInStalemate(color)) {
+            ServerMessage stalemateNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "The game is in stalemate. Resign to end.");
+            connHandler.announce(stalemateNotif);
+        } else if (game.isInCheckmate(color)){
+            ServerMessage checkmateNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s is in checkmate! The game is over.".formatted(enemyColor));
+            connHandler.announce(checkmateNotif);
+            // kick all from game
+        } else if (game.isInCheck(color)){
+            ServerMessage checkNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s is in check!".formatted(enemyColor));
+            connHandler.announce(checkNotif);
         }
     }
 
