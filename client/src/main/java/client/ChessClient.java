@@ -156,7 +156,6 @@ public class ChessClient {
             assertLoggedIn();
             assertCorrectLength(1, params.length);
             int gameID = Integer.parseInt(params[0]);
-//            gameREPL = new GameREPL(out, null, currentUserName, authToken, gameID, url);
             currState = State.OBSERVING;
             remote.observeGame(authToken, currentUserName, gameID);
             return "Observing game %d".formatted(gameID);

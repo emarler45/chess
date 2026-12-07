@@ -73,4 +73,11 @@ public class ChessPosition {
     public String toString() {
         return String.format("[%d, %d]", row, col);
     }
+
+    public String toUserString() {
+        HashMap<Integer, String> cols = new HashMap<>(Map.of(
+                1, "a", 2, "b", 3, "c", 4, "d",
+                5, "e", 6, "f", 7,"g", 8, "h"));
+        return String.format("%s%d", cols.get(col), row);
+    }
 }

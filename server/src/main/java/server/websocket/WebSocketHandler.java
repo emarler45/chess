@@ -86,7 +86,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             currGame.makeMove(moveRequested);
             String username = serve.getUsername(moveCmd.getAuthToken());
             serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
-            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) made move %s to %s".formatted(username, actorTeam, moveRequested.getStartPosition(), moveRequested.getEndPosition()), currGame);
+            String startString = moveRequested.getStartPosition().toUserString();
+            String endString = moveRequested.getEndPosition().toUserString();
+            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString), currGame);
             connHandler.announce(loadMsg);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
