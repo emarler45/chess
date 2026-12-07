@@ -73,7 +73,7 @@ public class ConsoleWriter implements NotifHandler{
             squaresToHighlight.add(move.getEndPosition());
         }
         squaresToHighlight.add(position);
-        renderer.renderBoard(currGameState.getBoard(), squaresToHighlight);
+        print(renderer.renderBoard(currGameState.getBoard(), squaresToHighlight));
     }
 
     public void printPrompt() {
@@ -100,7 +100,9 @@ public class ConsoleWriter implements NotifHandler{
         out.print(msg);
     }
 
-    public void setTeam(ChessGame.TeamColor color){
+    @Override
+    public void setTeam(String colorString){
+        ChessGame.TeamColor color = ChessGame.TeamColor.valueOf(colorString);
         team = color;
         renderer = new BoardRenderer(color);
     }

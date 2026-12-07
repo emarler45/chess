@@ -4,11 +4,8 @@ import chess.ChessMove;
 import client.exceptions.ResponseException;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
-import websocket.commands.JoinGameCommand;
-import websocket.commands.MakeMoveCommand;
-import websocket.commands.UserGameCommand;
-import websocket.messages.LoadGameMessage;
-import websocket.messages.ServerMessage;
+import websocket.commands.*;
+import websocket.messages.*;
 
 import java.io.IOException;
 import java.net.URI;
@@ -31,9 +28,11 @@ public class WebSocketFacade extends Endpoint {
             this.session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMsg = new Gson().fromJson(message, ServerMessage.class);
                 if (serverMsg.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME){
-                    serverMsg = new Gson().fromJson(message, LoadGameMessage.class);
+                    LoadGameMessage loadMsg = new Gson().fromJson(message, LoadGameMessage.class);
+                    notifHandler.notify(loadMsg);
+                } else {
+                    notifHandler.notify(serverMsg);
                 }
-                notifHandler.notify(serverMsg);
             });
         } catch (DeploymentException | IOException | URISyntaxException e) {
             throw new ResponseException("Websocket connection could not be established");

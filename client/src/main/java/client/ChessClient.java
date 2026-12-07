@@ -16,8 +16,6 @@ public class ChessClient {
     private String authToken;
     private final ChessRemote remote;
     public Scanner scanner = new Scanner(System.in);
-    private BoardRenderer renderer;
-    private ChessGame game;
     private final ConsoleWriter output;
 
 
@@ -143,7 +141,6 @@ public class ChessClient {
             String playerColor = params[1].toUpperCase();
             remote.joinGame(authToken, gameID, playerColor);
             currState = State.PLAYING;
-            output.setTeam(ChessGame.TeamColor.valueOf(playerColor));
             return "Successfully joined game %d as %s".formatted(gameID, params[1].toUpperCase());
         } catch (NumberFormatException e) {
             throw new ResponseException("Game ID must be a number!");
@@ -203,17 +200,16 @@ public class ChessClient {
             throw new ResponseException("You must supply a position!");
         }
         ChessPosition toMovePos = convertInputToPosition(position[0]);
-        output.drawHighlightedBoard(toMovePos);
+        remote.showMoves(toMovePos);
         return "";
     }
 
     private String redrawBoard() {
-        output.redrawBoard();
+        remote.redrawBoard();
         return "";
     }
 
     private String leaveGame() {
-        renderer = null;
         return "";
     }
 

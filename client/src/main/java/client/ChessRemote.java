@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessPosition;
 import model.*;
 
 public class ChessRemote {
@@ -7,9 +8,9 @@ public class ChessRemote {
     private final ServerFacade facade;
     private WebSocketFacade wsFacade;
     private String connUrl;
-    private NotifHandler notifHandler;
+    private ConsoleWriter notifHandler;
 
-    public ChessRemote(String connectionURL, NotifHandler NotifReceiver){
+    public ChessRemote(String connectionURL, ConsoleWriter NotifReceiver){
         facade = new ServerFacade(connectionURL);
         connUrl = connectionURL;
         notifHandler = NotifReceiver;
@@ -38,6 +39,7 @@ public class ChessRemote {
     public void joinGame(String token, int gameID, String color){
         facade.joinGame(token, gameID, color);
         wsFacade = new WebSocketFacade(connUrl, notifHandler);
+        notifHandler.setTeam(color);
         wsFacade.connectToGame(token, gameID);
     }
 
@@ -49,4 +51,11 @@ public class ChessRemote {
         wsFacade.observeGame(token, gameID);
     }
 
+    public void redrawBoard(){
+        notifHandler.redrawBoard();
+    }
+
+    public void showMoves(ChessPosition toMovePos) {
+        notifHandler.drawHighlightedBoard(toMovePos);
+    }
 }
