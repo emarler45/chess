@@ -188,7 +188,11 @@ public class ChessClient {
             ChessMove moveToMake = new ChessMove(startPos, endPos, promoType);
             remote.makeMove(authToken, currGame, moveToMake, team);
         } catch (IllegalArgumentException e) {
-            throw new ResponseException("Please enter a full piece name for your promotion piece.");
+            if (e.getMessage().contains("osition")){
+                throw new ResponseException(e.getMessage());
+            } else {
+                throw new ResponseException("Please enter a full piece name for your promotion piece.");
+            }
         }
         return "";
     }

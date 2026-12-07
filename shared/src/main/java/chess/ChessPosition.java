@@ -21,11 +21,11 @@ public class ChessPosition {
 
     public ChessPosition(String userInput){
         if (userInput.length() != 2){
-            throw new IllegalArgumentException("Move format is <letter><number>, e.g. a1");
+            throw new IllegalArgumentException("Position format is <letter><number>, e.g. a1");
         }
-        int row = userInput.charAt(1) - '0';
+        row = userInput.charAt(1) - '0';
         String colString = String.valueOf(userInput.charAt(0));
-        int col = convertInputToPosition(colString);
+        col = convertInputToPosition(colString);
     }
 
     /**
