@@ -6,12 +6,12 @@ import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.GameData;
-import org.eclipse.jetty.server.Authentication;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.ChessService;
 import websocket.commands.*;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
@@ -62,7 +62,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             String notif = (isPlaying) ? "%s has joined the game as %s.".formatted(username, color) : "%s is observing the game".formatted(username);
             ServerMessage joinNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notif);
             connHandler.announce(session, joinNotif);
-            LoadGameMessage sendGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "Current game state: ", data.game());
+            LoadGameMessage sendGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, null, data.game());
             connHandler.messageOne(session, sendGame);
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
@@ -141,20 +141,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             ServerMessage moveNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString));
             connHandler.announce(session, moveNotif);
             ChessGame.TeamColor enemyColor = (actorTeam == ChessGame.TeamColor.WHITE) ? ChessGame.TeamColor.BLACK : ChessGame.TeamColor.WHITE;
-            handleGameConditions(currGame, enemyColor);
+            handleGameConditions(currGame, enemyColor, serve, currGameData.gameID());
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
         }
     }
 
-    private void handleGameConditions(ChessGame game, ChessGame.TeamColor color){
+    private void handleGameConditions(ChessGame game, ChessGame.TeamColor color, ChessService serve, int gameID) throws Exception{
         if (game.isInStalemate(color)) {
             ServerMessage stalemateNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "The game is in stalemate. Resign to end.");
             connHandler.announce(stalemateNotif);
+            serve.deleteGame(gameID);
         } else if (game.isInCheckmate(color)){
             ServerMessage checkmateNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s is in checkmate! The game is over.".formatted(color));
             connHandler.announce(checkmateNotif);
-            // kick all from game
+            serve.deleteGame(gameID);
         } else if (game.isInCheck(color)){
             ServerMessage checkNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s is in check!".formatted(color));
             connHandler.announce(checkNotif);
@@ -162,7 +163,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void sendServerError(String message, Session session){
-        ServerMessage errMsg = new ServerMessage(ServerMessage.ServerMessageType.ERROR, message);
+        ServerMessage errMsg = new ServerErrorMessage(ServerMessage.ServerMessageType.ERROR, "Error: " + message);
         connHandler.messageOne(session, errMsg);
     }
 }

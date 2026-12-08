@@ -181,4 +181,8 @@ public class ChessService {
     public ArrayList<GameData> getGames(String username) throws DataAccessException{
         return gamesdao.getGames(username);
     }
+
+    public void deleteGame(int gameID) throws Exception {
+        gamesdao.deleteGame(gameID);
+    }
 }
