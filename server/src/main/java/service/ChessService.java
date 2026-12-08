@@ -60,16 +60,13 @@ public class ChessService {
         if (foundData == null){
             throw new UnauthorizedException("No user with name %s".formatted(r.username()));
         } else {
-            if (authdao.userNotLoggedIn(r.username())) {
-                if (userdao.verifyPassword(r.username(), r.password())) {
-                    AuthData newAuth = generateAuth(r.username());
-                    authdao.insertData(newAuth);
-                    return new LoginResult(newAuth.username(), newAuth.authToken());
-                } else {
-                    throw new UnauthorizedException("Invalid password");
-                }
+            if (userdao.verifyPassword(r.username(), r.password())) {
+                AuthData newAuth = generateAuth(r.username());
+                authdao.insertData(newAuth);
+                return new LoginResult(newAuth.username(), newAuth.authToken());
+            } else {
+                throw new UnauthorizedException("Invalid password");
             }
-            return null;
         }
     }
 
