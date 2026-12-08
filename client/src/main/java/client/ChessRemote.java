@@ -11,10 +11,10 @@ public class ChessRemote {
     private final String connUrl;
     private final ConsoleWriter notifHandler;
 
-    public ChessRemote(String connectionURL, ConsoleWriter NotifReceiver){
+    public ChessRemote(String connectionURL, ConsoleWriter notifReceiver){
         facade = new ServerFacade(connectionURL);
         connUrl = connectionURL;
-        notifHandler = NotifReceiver;
+        notifHandler = notifReceiver;
     }
 
     public LoginResult login(String username, String password){

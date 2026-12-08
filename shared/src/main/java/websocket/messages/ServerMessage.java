@@ -12,7 +12,7 @@ import java.util.Objects;
  */
 public class ServerMessage {
 
-    private static final Gson srlzr = new Gson();
+    private static final Gson SRLZR = new Gson();
     ServerMessageType serverMessageType;
     String message;
 
@@ -47,7 +47,7 @@ public class ServerMessage {
     }
 
     public String toJson(){
-        return srlzr.toJson(this);
+        return SRLZR.toJson(this);
     }
 
     @Override
