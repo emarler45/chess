@@ -62,4 +62,9 @@ public class GamesDAOMemory implements GamesDAO {
     public void clearAll() {
         dataList = new ArrayList<>();
     }
+
+    @Override
+    public ArrayList<GameData> getGames(String username) throws DataAccessException {
+        return null;
+    }
 }

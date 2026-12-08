@@ -13,4 +13,6 @@ public interface AuthDAO {
     void deleteData(String token) throws Exception;
     // clear all records
     void clearAll() throws DataAccessException;
+
+    boolean userNotLoggedIn(String username) throws Exception;
 }

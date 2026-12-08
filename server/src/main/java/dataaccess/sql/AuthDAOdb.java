@@ -47,6 +47,25 @@ public class AuthDAOdb implements AuthDAO {
     }
 
     @Override
+    public boolean userNotLoggedIn(String username) throws Exception{
+        try (var conn = DatabaseManager.getConnection()) {
+            String statement = "SELECT * FROM auths WHERE username = ?";
+            try (var prepStatement = conn.prepareStatement(statement)){
+                prepStatement.setString(1, username);
+                try (ResultSet resSet = prepStatement.executeQuery()) {
+                    if (resSet.next()){
+                        throw new UnauthorizedException("Only one login allowed!");
+                    } else {
+                        return true;
+                    }
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new DataAccessException("Error retrieving from database.");
+        }
+    }
+
+    @Override
     public boolean verify(String token) throws Exception {
         try {
             AuthData found = getAuthData(token);

@@ -113,7 +113,8 @@ public class GamesDAOdb implements GamesDAO {
         return resultList;
     }
 
-    public ArrayList<GameData> getGame(String username) throws DataAccessException {
+    @Override
+    public ArrayList<GameData> getGames(String username) throws DataAccessException {
         ArrayList<GameData> resultList = new ArrayList<>();
         String statement = "SELECT * FROM games WHERE white = ? OR black = ?";
         try (var conn = DatabaseManager.getConnection()){

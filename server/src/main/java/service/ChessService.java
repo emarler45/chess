@@ -6,7 +6,6 @@ import dataaccess.sql.GamesDAOdb;
 import dataaccess.sql.UserDAOdb;
 import model.*;
 
-import javax.xml.crypto.Data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -14,9 +13,9 @@ import java.util.UUID;
 
 public class ChessService {
 
-    private UserDAO userdao;
-    private GamesDAO gamesdao;
-    private AuthDAO authdao;
+    private final UserDAO userdao;
+    private final GamesDAO gamesdao;
+    private final AuthDAO authdao;
 
     public ChessService() throws DataAccessException {
         authdao = new AuthDAOdb();
@@ -61,13 +60,16 @@ public class ChessService {
         if (foundData == null){
             throw new UnauthorizedException("No user with name %s".formatted(r.username()));
         } else {
-            if (userdao.verifyPassword(r.username(), r.password())) {
-                AuthData newAuth = generateAuth(r.username());
-                authdao.insertData(newAuth);
-                return new LoginResult(newAuth.username(), newAuth.authToken());
-            } else {
-                throw new UnauthorizedException("Invalid password");
+            if (authdao.userNotLoggedIn(r.username())) {
+                if (userdao.verifyPassword(r.username(), r.password())) {
+                    AuthData newAuth = generateAuth(r.username());
+                    authdao.insertData(newAuth);
+                    return new LoginResult(newAuth.username(), newAuth.authToken());
+                } else {
+                    throw new UnauthorizedException("Invalid password");
+                }
             }
+            return null;
         }
     }
 

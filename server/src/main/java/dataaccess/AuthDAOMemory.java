@@ -41,4 +41,9 @@ public class AuthDAOMemory implements AuthDAO{
     public void clearAll(){
         dataList = new ArrayList<>();
     }
+
+    @Override
+    public boolean userNotLoggedIn(String username) throws Exception {
+        return false;
+    }
 }
