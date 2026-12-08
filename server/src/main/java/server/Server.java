@@ -20,7 +20,7 @@ public class Server {
     private Handler handler;
     private WebSocketHandler wsHandler;
 
-    public Server() throws Exception {
+    public Server(){
 
         wsHandler = new WebSocketHandler();
 
