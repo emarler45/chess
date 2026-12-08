@@ -67,7 +67,7 @@ public class ConsoleWriter implements NotifHandler{
     public void loadGame(LoadGameMessage loadMsg){
         currGameState = loadMsg.getGame();
         String currBoard = renderer.renderBoard(currGameState.getBoard(), null);
-        print(loadMsg.getMessage() + "\n" + currBoard);
+        print(currBoard);
     }
 
     public void redrawBoard(){

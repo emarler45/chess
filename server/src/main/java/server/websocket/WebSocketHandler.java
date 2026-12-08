@@ -94,9 +94,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             ChessService serve = new ChessService();
             String username = serve.getUsername(cmd.getAuthToken());
             GameData data = serve.getGameData(cmd.getGameID());
+            if (data.whiteUsername().equals(username) || data.blackUsername().equals(username)){
             String endMsg = getEndMsg(username, data);
             ServerMessage endNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, endMsg);
             connHandler.announce(endNotif);
+            serve.deleteGame(data.gameID());
+            } else {
+                sendServerError("You are not a player!", session);
+            }
         } catch (Exception e) {
             sendServerError(e.getMessage(), session);
         }
@@ -124,19 +129,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void makeMove(MakeMoveCommand moveCmd, Session session){
         try {
             ChessService serve = new ChessService();
-            ChessGame.TeamColor actorTeam = moveCmd.getTeam();
+            String username = serve.getUsername(moveCmd.getAuthToken());
             GameData currGameData = serve.getGameData(moveCmd.getGameID());
+            ChessGame.TeamColor actorTeam = getActorTeam(moveCmd, currGameData, username);
             ChessGame currGame = currGameData.game();
             ChessMove moveRequested = moveCmd.getMove();
             if (actorTeam != currGame.getBoard().getPiece(moveRequested.getStartPosition()).getTeamColor()){
                 throw new InvalidMoveException("You cannot move an opponent's piece!");
             }
-            String username = serve.getUsername(moveCmd.getAuthToken());
             currGame.makeMove(moveRequested);
             serve.updateGame(new GameData(currGameData.whiteUsername(), currGameData.blackUsername(), currGameData.gameID(), currGameData.gameName(), currGame));
             String startString = moveRequested.getStartPosition().toUserString();
             String endString = moveRequested.getEndPosition().toUserString();
-            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, "", currGame);
+            LoadGameMessage loadMsg = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, null, currGame);
             connHandler.announce(loadMsg);
             ServerMessage moveNotif = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "%s (%s) made move %s to %s".formatted(username, actorTeam, startString, endString));
             connHandler.announce(session, moveNotif);
@@ -145,6 +150,22 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } catch (Exception e){
             sendServerError(e.getMessage(), session);
         }
+    }
+
+    private ChessGame.TeamColor getActorTeam(MakeMoveCommand moveCmd, GameData currGameData, String username) {
+        ChessGame.TeamColor actorTeam;
+        if (moveCmd.getTeam() == null){
+            if (currGameData.whiteUsername().equals(username)){
+                actorTeam = ChessGame.TeamColor.WHITE;
+            } else if (currGameData.blackUsername().equals(username)){
+                actorTeam = ChessGame.TeamColor.BLACK;
+            } else {
+                throw new IllegalArgumentException("Invalid Token.");
+            }
+        } else {
+            actorTeam = moveCmd.getTeam();
+        }
+        return actorTeam;
     }
 
     private void handleGameConditions(ChessGame game, ChessGame.TeamColor color, ChessService serve, int gameID) throws Exception{
